@@ -10,6 +10,8 @@ wire serial_wren;
 
 //Generate clock at 100 MHz
 initial begin
+ $dumpfile("tbfile.vcd");
+$dumpvars(0, testbench);
 	clock <= 1'b0;
 	reset <= 1'b1;
 	forever #10 clock <= ~clock;

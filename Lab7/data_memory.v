@@ -41,10 +41,10 @@ module data_memory(
 	output				serial_wren_out
 );
 
-parameter INIT_PROGRAM0 = "";
-parameter INIT_PROGRAM1 = "";
-parameter INIT_PROGRAM2 = "";
-parameter INIT_PROGRAM3 = "";
+parameter INIT_PROGRAM0 = "C:/mips_lab/blank.memh";
+parameter INIT_PROGRAM1 = "C:/mips_lab/blank.memh";
+parameter INIT_PROGRAM2 = "C:/mips_lab/blank.memh";
+parameter INIT_PROGRAM3 = "C:/mips_lab/blank.memh";
 
 
 	wire	[31:0]	data_readdata_serial;
