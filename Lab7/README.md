@@ -21,5 +21,9 @@
 
 **Test 4** tries to overwrite $0 with FFFFFFFF while write_enable = 1, and **Test 9** inspects both read_data2 and the internal storage array (uut.regs[0]) to prove $0 is never modified. **Test 6** writes to $31 (5'b11111) to confirm the highest 5-bit address decodes properly. 
 
+***For Question 2: Analysis and Synthesis***
+<img width="1920" height="1020" alt="image" src="https://github.com/user-attachments/assets/22305001-0355-4db4-8d64-814725c10ffd" />
+
+
 
 
