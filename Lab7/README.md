@@ -27,7 +27,8 @@ The analysis and synthesis in Quartus was successful.
 <img width="1920" height="1020" alt="image" src="https://github.com/user-attachments/assets/22305001-0355-4db4-8d64-814725c10ffd" />
 
 ***For Question 3: Schematic***
-<img width="1502" height="451" alt="image" src="https://github.com/user-attachments/assets/9a4f036b-f597-4646-a0de-704c551bdc7b" />
+<img width="1390" height="522" alt="image" src="https://github.com/user-attachments/assets/d7687c33-ff87-48a6-9d04-1b8e5863ff5c" />
+
 
 
 
