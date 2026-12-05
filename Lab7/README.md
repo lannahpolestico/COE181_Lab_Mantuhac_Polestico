@@ -17,6 +17,7 @@
 **Test 3** puts junk data (BAD00000) on write_data aimed at $1 with write_enable = 0 and ticks the clock, proving $1 stays protected at 11111111.
 
 ***Register $0 Immutability & Full 5-Bit Addressing (Tests 4, 6, 9)***
+
 **Test 4** tries to overwrite $0 with FFFFFFFF while write_enable = 1, and **Test 9** inspects both read_data2 and the internal storage array (uut.regs[0]) to prove $0 is never modified. **Test 6** writes to $31 (5'b11111) to confirm the highest 5-bit address decodes properly. 
 
 
