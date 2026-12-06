@@ -20,16 +20,14 @@ module processor (
 
     // Stage 1: Instruction Fetch
     wire [31:0] pc_current;         // Current instruction address
-    wire [31:0] pc_plus_4;          // Next sequential address (PC + 4)
-    wire [31:0] pc_next;            // Final next PC after branch/jump muxes
+    wire [31:0] pc_next;            // Next sequential address (PC + 4)
     wire [31:0] instruction;        // 32-bit machine instruction from ROM
 
     // Instruction Bit-Fields (split out for readability)
-    wire [4:0]  rs           = instruction[25:21];  // Source register 1
-    wire [4:0]  rt           = instruction[20:16];  // Source register 2 / I-type dest
-    wire [4:0]  rd           = instruction[15:11];  // R-type destination register
-    wire [15:0] imm_16       = instruction[15:0];   // 16-bit immediate value
-    wire [25:0] jump_addr_26 = instruction[25:0];   // 26-bit jump address
+    wire [4:0]  rs     = instruction[25:21];  // Source register 1
+    wire [4:0]  rt     = instruction[20:16];  // Source register 2 / I-type dest
+    wire [4:0]  rd     = instruction[15:11];  // R-type destination register
+    wire [15:0] imm_16 = instruction[15:0];   // 16-bit immediate value
 
     // Stage 2: Decode & Register File
     wire [4:0]  write_reg;          // Chosen destination register (rt or rd)
@@ -37,15 +35,11 @@ module processor (
     wire [31:0] reg_data2;          // Value read from rt
     wire [31:0] imm_extended;       // 32-bit sign-extended immediate
 
-    // Stage 3: Execute & Branch/Jump Address Calculation
+    // Stage 3: Execute
     wire [31:0] alu_b;              // Second ALU input (reg_data2 or imm_extended)
     wire [31:0] alu_result;         // 32-bit ALU output
-    wire        branch_taken;       // 1 if branch condition is true
-    wire        jump_taken;         // 1 if instruction is a jump
-    wire [31:0] branch_offset;      // Sign-extended immediate shifted left by 2
-    wire [31:0] branch_target;      // Target address if branch is taken
-    wire [31:0] pc_after_branch;    // Output of branch mux
-    wire [31:0] jump_target;        // Target address if jump is taken
+    wire        branch_taken;       // Unused until branch support is added
+    wire        jump_taken;         // Unused until jump support is added
 
     // Stage 4 & 5: Data Memory & Write-Back
     wire [31:0] mem_read_data;      // Word loaded from data memory
@@ -75,7 +69,7 @@ module processor (
     adder pc_adder (
         .a   (pc_current),
         .b   (32'd4),
-        .out (pc_plus_4)
+        .out (pc_next)
     );
 
     // Uses pc_next because inst_rom reads synchronously on the rising clock edge
@@ -115,7 +109,7 @@ module processor (
     );
 
     // =========================================================================
-    // STAGE 3: EXECUTE & NEXT-PC SELECTION
+    // STAGE 3: EXECUTE
     // =========================================================================
     mux2 #(.WIDTH(32)) alu_src_mux (
         .in0 (reg_data2),
@@ -131,32 +125,6 @@ module processor (
         .O_out      (alu_result),
         .Branch_out (branch_taken),
         .Jump_out   (jump_taken)
-    );
-
-    // Calculate branch target: (PC + 4) + (sign_extended_imm * 4)
-    assign branch_offset = {imm_extended[29:0], 2'b00};
-
-    adder branch_adder (
-        .a   (pc_plus_4),
-        .b   (branch_offset),
-        .out (branch_target)
-    );
-
-    mux2 #(.WIDTH(32)) branch_mux (
-        .in0 (pc_plus_4),
-        .in1 (branch_target),
-        .sel (branch_taken),
-        .out (pc_after_branch)
-    );
-
-    // Calculate jump target: upper 4 bits of (PC + 4) + 26-bit address shifted left by 2
-    assign jump_target = {pc_plus_4[31:28], jump_addr_26, 2'b00};
-
-    mux2 #(.WIDTH(32)) jump_mux (
-        .in0 (pc_after_branch),
-        .in1 (jump_target),
-        .sel (jump_taken),
-        .out (pc_next)
     );
 
     // =========================================================================
