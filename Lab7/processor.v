@@ -1,5 +1,5 @@
 module processor (
-    input        clock,
+    input        clock, //global heartbeat 
     input        reset,
 
     // Serial I/O ports (wired straight through to data_memory)
@@ -14,51 +14,41 @@ module processor (
     // Path to blank.memh (folder path must have no spaces)
     localparam BLANK_FILE = "C:/mips_lab/blank.memh";
 
-    // =========================================================================
-    // 1. DATAPATH WIRES (Grouped by MIPS Stage)
-    // =========================================================================
+    // ============================================
+    // 1. DATAPATH WIRES/BUSES (Grouped by MIPS Stage)
+    // ============================================
 
     // Stage 1: Instruction Fetch
     wire [31:0] pc_current;         // Current instruction address
-    wire [31:0] pc_next;            // Next sequential address (PC + 4)
-    wire [31:0] instruction;        // 32-bit machine instruction from ROM
+    wire [31:0] pc_next;            // Next address (PC + 4)
+    wire [31:0] instruction;        // 32-bit instruction from ROM
 
     // Instruction Bit-Fields (split out for readability)
-    wire [4:0]  rs     = instruction[25:21];  // Source register 1
-    wire [4:0]  rt     = instruction[20:16];  // Source register 2 / I-type dest
-    wire [4:0]  rd     = instruction[15:11];  // R-type destination register
-    wire [15:0] imm_16 = instruction[15:0];   // 16-bit immediate value
+    wire [4:0]  rs     = instruction[25:21];  
+    wire [4:0]  rt     = instruction[20:16]; 
+    wire [4:0]  rd     = instruction[15:11]; 
+    wire [15:0] imm_16 = instruction[15:0];   
 
     // Stage 2: Decode & Register File
-    wire [4:0]  write_reg;          // Chosen destination register (rt or rd)
-    wire [31:0] reg_data1;          // Value read from rs
-    wire [31:0] reg_data2;          // Value read from rt
-    wire [31:0] imm_extended;       // 32-bit sign-extended immediate
+    wire [4:0]  write_reg;          // destination register (rt or rd)
+    wire [31:0] reg_data1;          // from rs
+    wire [31:0] reg_data2;          // from rt
+    wire [31:0] imm_extended;       // 32-bit sign-extended immed
 
     // Stage 3: Execute
     wire [31:0] alu_b;              // Second ALU input (reg_data2 or imm_extended)
     wire [31:0] alu_result;         // 32-bit ALU output
-    wire        branch_taken;       // Unused until branch support is added
-    wire        jump_taken;         // Unused until jump support is added
+    wire branch_taken;       // Unused until branch support is added (lab 8)
+    wire jump_taken;         // Unused until jump support is added (lab 8)
 
     // Stage 4 & 5: Data Memory & Write-Back
     wire [31:0] mem_read_data;      // Word loaded from data memory
     wire [31:0] write_back_data;    // Final data written back to register file
 
-    // =========================================================================
-    // 2. CONTROL SIGNALS (Left unassigned until Control Unit lab)
-    // =========================================================================
-    wire        reg_dst;            // 0 = write to rt, 1 = write to rd
-    wire        reg_write;          // 1 = enable writing to register file
-    wire        alu_src;            // 0 = ALU uses reg_data2, 1 = uses imm_extended
-    wire [5:0]  alu_func;           // Selects ALU operation
-    wire        mem_read;           // 1 = read from data memory (lw)
-    wire        mem_write;          // 1 = write to data memory (sw)
-    wire        mem_to_reg;         // 0 = write ALU result, 1 = write memory data
 
-    // =========================================================================
+    // ==============================================
     // STAGE 1: PROGRAM COUNTER & INSTRUCTION FETCH
-    // =========================================================================
+    // ==============================================
     pc pc_reg (
         .clk     (clock),
         .rst     (reset),
@@ -82,9 +72,9 @@ module processor (
         .data_out (instruction)
     );
 
-    // =========================================================================
+    // =================================
     // STAGE 2: DECODE & REGISTER FILE
-    // =========================================================================
+    // =================================
     mux2 #(.WIDTH(5)) reg_dst_mux (
         .in0 (rt),
         .in1 (rd),
@@ -108,9 +98,9 @@ module processor (
         .out (imm_extended)
     );
 
-    // =========================================================================
+    // =================
     // STAGE 3: EXECUTE
-    // =========================================================================
+    // =================
     mux2 #(.WIDTH(32)) alu_src_mux (
         .in0 (reg_data2),
         .in1 (imm_extended),
@@ -127,9 +117,9 @@ module processor (
         .Jump_out   (jump_taken)
     );
 
-    // =========================================================================
+    // ======================
     // STAGE 4: DATA MEMORY
-    // =========================================================================
+    // ======================
     data_memory #(
         .INIT_PROGRAM0 (BLANK_FILE),
         .INIT_PROGRAM1 (BLANK_FILE),
@@ -152,9 +142,9 @@ module processor (
         .serial_wren_out (serial_wren_out)
     );
 
-    // =========================================================================
+    // =====================
     // STAGE 5: WRITE-BACK
-    // =========================================================================
+    // =====================
     mux2 #(.WIDTH(32)) mem_to_reg_mux (
         .in0 (alu_result),
         .in1 (mem_read_data),
