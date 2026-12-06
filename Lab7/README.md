@@ -24,11 +24,6 @@
 # ***For Question 2: Analysis and Synthesis***
 
 ## Component test benches for adder, mux2, pc, and sign-extender
-### PC testbench
-<img width="1597" height="460" alt="image" src="https://github.com/user-attachments/assets/21b9f654-0a7a-4160-b539-4d96cb0384f8" />
-<img width="868" height="142" alt="image" src="https://github.com/user-attachments/assets/225103f1-5728-4764-80b8-5f3812fc3e79" />
-
-### Adder testbench
 
 #### Commands used:
 
@@ -40,6 +35,11 @@ iverilog -o sext_sim.out sign_extender.v tb_sign_extender.v; vvp sext_sim.out
 
 iverilog -o adder_sim.out adder.v tb_adder.v; vvp adder_sim.out
 
+### PC testbench
+<img width="1597" height="460" alt="image" src="https://github.com/user-attachments/assets/21b9f654-0a7a-4160-b539-4d96cb0384f8" />
+<img width="868" height="142" alt="image" src="https://github.com/user-attachments/assets/225103f1-5728-4764-80b8-5f3812fc3e79" />
+
+### Adder testbench
 <img width="1377" height="305" alt="image" src="https://github.com/user-attachments/assets/5d333c72-dbed-4d9a-b1df-d123c7188ce0" />
 <img width="953" height="127" alt="image" src="https://github.com/user-attachments/assets/2e264dd0-ed37-446d-aafe-4841e530f0f5" />
 
