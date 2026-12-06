@@ -5,13 +5,13 @@
 
 ## **What the testbench verified:**
 
-### 10–20 ns & 20–30 ns (Tests 1 & 2): Shows write_enable = 1 writing 11111111 into $1 and 22222222 into $2 strictly on the rising clock edges, while read_data1 and read_data2 output both values simultaneously.
+**10–20 ns & 20–30 ns (Tests 1 & 2)**: Shows write_enable = 1 writing 11111111 into $1 and 22222222 into $2 strictly on the rising clock edges, while read_data1 and read_data2 output both values simultaneously.
 
-### 30–40 ns (Test 3): write_data holds BAD00000 for $1, but because write_enable = 0, read_data1 remains 11111111 across the rising clock edge.
+**30–40 ns (Test 3)**: write_data holds BAD00000 for $1, but because write_enable = 0, read_data1 remains 11111111 across the rising clock edge.
 
-### 40–50 ns (Test 4): Attempts to write FFFFFFFF to write_address = 00 ($0) with write_enable = 1; read_data1 stays 00000000, proving $0 is hardwired to zero.
+**40–50 ns (Test 4)**: Attempts to write FFFFFFFF to write_address = 00 ($0) with write_enable = 1; read_data1 stays 00000000, proving $0 is hardwired to zero.
 
-### 50–100 ns (Tests 5–10): Proves CAFEBABE updates only after the rising edge (50–60 ns), $31 (1F) stores DEADBEEF (60–70 ns), changing read_address updates outputs immediately without waiting for clk (70–80 ns), and falling clock edges are ignored (80–90 ns).
+**50–100 ns (Tests 5–10)**: Proves CAFEBABE updates only after the rising edge (50–60 ns), $31 (1F) stores DEADBEEF (60–70 ns), changing read_address updates outputs immediately without waiting for clk (70–80 ns), and falling clock edges are ignored (80–90 ns).
 
 ### 4 CORE principiles:
 #### ***Instant and Independent Dual Reads (Tests 1, 2, 7, 10)***
