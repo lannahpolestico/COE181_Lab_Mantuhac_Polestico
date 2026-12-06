@@ -48,17 +48,25 @@ iverilog -o adder_sim.out adder.v tb_adder.v; vvp adder_sim.out
 <img width="1597" height="460" alt="image" src="https://github.com/user-attachments/assets/21b9f654-0a7a-4160-b539-4d96cb0384f8" />
 <img width="868" height="142" alt="image" src="https://github.com/user-attachments/assets/225103f1-5728-4764-80b8-5f3812fc3e79" />
 
+At 0–10 ns, rst = 1 forces pc_out to 00400000. Once rst drops to 0, pc_out steps cleanly to 00400004 at 15 ns and 00400008 at 25 ns on the rising clock edges, then snaps back to 00400000 at 35 ns when rst goes high again.
+
 ### Adder testbench
 <img width="1377" height="305" alt="image" src="https://github.com/user-attachments/assets/5d333c72-dbed-4d9a-b1df-d123c7188ce0" />
 <img width="953" height="127" alt="image" src="https://github.com/user-attachments/assets/2e264dd0-ed37-446d-aafe-4841e530f0f5" />
+
+Demonstrates pure combinational addition—computing 00400000 + 4 = 00400004, a forward branch (00400004 + 10 = 00400014), and a backward branch using two's complement (00400010 + FFFFFFFC = 0040000C) with zero clock delay.
 
 ### Mux2 testbench
 <img width="1252" height="262" alt="image" src="https://github.com/user-attachments/assets/1b4a1574-158b-4272-a991-2d387a64328c" />
 <img width="922" height="137" alt="image" src="https://github.com/user-attachments/assets/0d24741e-c458-45c0-99c7-becd578589d3" />
 
+Verifies parameterization across two widths simultaneously—the 32-bit instance switches between AAAAAAAA (sel=0) and 55555555 (sel=1), while the 5-bit instance switches between 08 and 10.
+
 ### Sign-extender testbench
 <img width="1171" height="218" alt="image" src="https://github.com/user-attachments/assets/2ec37874-cbe6-4ba4-ae66-22c9017b66ac" />
 <img width="1030" height="142" alt="image" src="https://github.com/user-attachments/assets/340350e7-4caa-47e1-9a62-de3bb929a33f" />
+
+Shows positive 16-bit inputs (0004, 7FFF) padded with leading zeros (00000004, 00007FFF), and negative inputs (FFFC, 8000, where MSB = 1) padded with leading Fs (FFFFFFFC, FFFF8000) to preserve their signed values.
 
 ## The analysis and synthesis in Quartus was successful. 
 <img width="1920" height="1020" alt="image" src="https://github.com/user-attachments/assets/22305001-0355-4db4-8d64-814725c10ffd" />
