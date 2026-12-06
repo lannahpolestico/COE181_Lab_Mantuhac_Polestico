@@ -29,6 +29,17 @@
 <img width="868" height="142" alt="image" src="https://github.com/user-attachments/assets/225103f1-5728-4764-80b8-5f3812fc3e79" />
 
 ### Adder testbench
+
+#### Commands used:
+
+iverilog -o pc_sim.out pc.v tb_pc.v; vvp pc_sim.out
+
+iverilog -o mux2_sim.out mux2.v tb_mux2.v; vvp mux2_sim.out
+
+iverilog -o sext_sim.out sign_extender.v tb_sign_extender.v; vvp sext_sim.out
+
+iverilog -o adder_sim.out adder.v tb_adder.v; vvp adder_sim.out
+
 <img width="1377" height="305" alt="image" src="https://github.com/user-attachments/assets/5d333c72-dbed-4d9a-b1df-d123c7188ce0" />
 <img width="953" height="127" alt="image" src="https://github.com/user-attachments/assets/2e264dd0-ed37-446d-aafe-4841e530f0f5" />
 
