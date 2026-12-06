@@ -72,7 +72,7 @@ Shows positive 16-bit inputs (0004, 7FFF) padded with leading zeros (00000004, 0
 <img width="1920" height="1020" alt="image" src="https://github.com/user-attachments/assets/22305001-0355-4db4-8d64-814725c10ffd" />
 
 # ***For Question 3: Schematic***
-<img width="1920" height="1080" alt="Lab7_Question3_Schematicv3 pdf" src="https://github.com/user-attachments/assets/cb149be2-388b-4762-818d-5dd5763c54a9" />
+<img width="1508" height="651" alt="image" src="https://github.com/user-attachments/assets/db10fc97-0dd7-4e99-9155-fac8d6d0104b" />
 
 
 
