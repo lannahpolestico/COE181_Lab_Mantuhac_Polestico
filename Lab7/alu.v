@@ -8,6 +8,10 @@
 **  1/13/2012 - Adrian Caulfield - Initial Implementation
 */
 
+// Pure combinational logic (always @(*)) controlled by the 6-bit Func_in signal. 
+//Depending on Func_in, it performs addition/subtraction, bitwise logic 
+//(AND, OR, XOR, NOR), set-less-than (SLT/SLTU), or evaluates branch/jump conditions 
+//to drive Branch_out and Jump_out
 module alu(
 	input [5:0] Func_in, 
 	input [31:0] A_in, 

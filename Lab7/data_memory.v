@@ -20,7 +20,8 @@
 **  NOTE:  The Provided Modules do NOT follow the course coding standards
 */
 
-
+//Uses addr_in[31:16] as an address decoder to route memory accesses to 
+//three different regions:
 module data_memory(
 	input clock,
 	input reset,
@@ -55,7 +56,7 @@ parameter INIT_PROGRAM3 = "C:/mips_lab/blank.memh";
 	//select correct source for memory reads
 	always @(*) begin
 		case(addr_in[31:16])
-			16'h1000:
+			16'h1000: 
 				readdata_out <= data_readdata_data;
 			16'h7fff:
 				readdata_out <= data_readdata_stack;
