@@ -12,7 +12,7 @@ module processor (
 );
 
     // Path to blank.memh (folder path must have no spaces)
-    localparam BLANK_FILE = "C:/mips_lab/blank.memh";
+    localparam BLANK_FILE = "C:/mips_lab8/lab7-test.inst_rom.memh";
 
     // ===========================================
     // 1. DATAPATH WIRES (Grouped by MIPS Stage)

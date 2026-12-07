@@ -18,7 +18,7 @@ module inst_rom (
 	output [31:0] data_out
 );
 	parameter ADDR_WIDTH=8;
-	parameter INIT_PROGRAM="C:/mips_lab/blank.memh";
+	parameter INIT_PROGRAM="C:/mips_lab8/lab7-test.inst_rom.memh";
 
 	reg [31:0] rom [0:2**ADDR_WIDTH-1];
 	reg [31:0] out;
