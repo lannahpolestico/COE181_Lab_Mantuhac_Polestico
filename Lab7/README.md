@@ -74,7 +74,15 @@ Shows positive 16-bit inputs (0004, 7FFF) padded with leading zeros (00000004, 0
 # ***For Question 3: Schematic***
 <img width="1508" height="651" alt="image" src="https://github.com/user-attachments/assets/db10fc97-0dd7-4e99-9155-fac8d6d0104b" />
 
+# Architect's Corner
 
+1. How is the clock cycle length determined?
+
+Because every instruction must finish in one fixed clock cycle ($\text{CPI} = 1$), the clock period is determined by the critical path (longest propagation delay) of the slowest instruction, lw (Load Word). The clock cycle must be at least long enough for a signal to travel sequentially through all five functional units in series: Instruction Memory --> Register File (read) --> ALU --> Data Memory --> Register File (write setup).
+
+2. What is the major performance inefficiency?
+   
+Because all instructions share the same fixed clock period, fast instructions are forced to wait for the worst-case delay of the slowest instruction. For example, addu skips Data Memory and finishes much earlier, yet the CPU remains idle until the full lw-length cycle ends—violating the principle of making the common case fast and severely limiting the maximum clock frequency (Clock Rate} = 1/Clock Cycle Time). 
 
 
 
