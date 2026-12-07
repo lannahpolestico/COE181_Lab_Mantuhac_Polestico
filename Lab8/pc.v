@@ -5,7 +5,7 @@ module pc #(
 
 //Instead of hardcoding a "magic number," a parameter makes the 
 //starting address configurable while defaulting to 0x00400000 (since MIPS is byte addressable, PC + 4)
-    parameter RESET_ADDR = 32'h00400000
+    parameter RESET_ADDR = 32'h003FFFFC
 ) (
     input clk,
     input rst,
