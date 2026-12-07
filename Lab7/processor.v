@@ -38,8 +38,6 @@ module processor (
     // Stage 3: Execute
     wire [31:0] alu_b;              // Second ALU input (reg_data2 or imm_extended)
     wire [31:0] alu_result;         // 32-bit ALU output
-    wire branch_taken;       // Unused until branch support is added (lab 8)
-    wire jump_taken;         // Unused until jump support is added (lab 8)
 
     // Stage 4 & 5: Data Memory & Write-Back
     wire [31:0] mem_read_data;      // Word loaded from data memory
