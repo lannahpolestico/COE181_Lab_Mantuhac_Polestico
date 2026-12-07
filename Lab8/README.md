@@ -1,6 +1,8 @@
 # For Task 1:
 ## Updated schematic
+<img width="1517" height="496" alt="image" src="https://github.com/user-attachments/assets/d48a4415-58a8-4c0f-9b3a-da95bc59ab04" />
 
+# For Task 3:
 ## Test bench for the control unit
 
 iverilog -o control_sim.out control.v tb_control.v; vvp control_sim.out
