@@ -11,25 +11,45 @@ iverilog -o control_sim.out control.v tb_control.v; vvp control_sim.out
 <img width="1280" height="474" alt="image" src="https://github.com/user-attachments/assets/4cbc8e89-ce06-41a5-8230-b61b32ebce9a" />
 <img width="530" height="288" alt="image" src="https://github.com/user-attachments/assets/a845ab68-f658-4cc1-a5c9-690d4ab89130" />
 
-**Test 1 — ADD (0x02324020):** Verifies R-type addition (opcode = 000000, funct = 100000), confirming reg_dst = 1 (writes to rd), reg_write = 1, alu_src = 0 (uses second register operand), alu_func = 100000 (0x20), and all memory signals remain 0.
+**Test 1 — ADD (0x02324020):** 
 
-**Test 2 — SUB (0x02324022):** Verifies R-type subtraction (opcode = 000000, funct = 100010), confirming alu_func switches to 100010 (0x22) while keeping reg_dst = 1, reg_write = 1, and alu_src = 0.
+*Verifies R-type addition (opcode = 000000, funct = 100000)*, confirming reg_dst = 1 (writes to rd), reg_write = 1, alu_src = 0 (uses second register operand), alu_func = 100000 (0x20), and all memory signals remain 0.
 
-**Test 3 — AND (0x02324024):** Verifies bitwise R-type AND (opcode = 000000, funct = 100100), confirming alu_func updates to 100100 (0x24) with standard R-type datapath routing (reg_dst = 1, reg_write = 1, alu_src = 0).
+**Test 2 — SUB (0x02324022):** 
 
-**Test 4 — OR (0x02324025):** Verifies bitwise R-type OR (opcode = 000000, funct = 100101), confirming alu_func updates to 100101 (0x25) while maintaining R-type register destination and write-enable settings.
+*Verifies R-type subtraction (opcode = 000000, funct = 100010)*, confirming alu_func switches to 100010 (0x22) while keeping reg_dst = 1, reg_write = 1, and alu_src = 0.
 
-**Test 5 — XOR (0x02324026):** Verifies bitwise R-type XOR (opcode = 000000, funct = 100110), confirming alu_func updates to 100110 (0x26) with reg_dst = 1, reg_write = 1, and alu_src = 0.
+**Test 3 — AND (0x02324024):** 
 
-**Test 6 — NOR (0x02324027):** Verifies bitwise R-type NOR (opcode = 000000, funct = 100111), confirming alu_func updates to 100111 (0x27) with reg_dst = 1, reg_write = 1, and alu_src = 0.
+*Verifies bitwise R-type AND (opcode = 000000, funct = 100100)*, confirming alu_func updates to 100100 (0x24) with standard R-type datapath routing (reg_dst = 1, reg_write = 1, alu_src = 0).
 
-**Test 7 — ADDI (0x200A4000):** Verifies immediate addition (opcode = 001000), confirming reg_dst drops to 0 (writes to rt), alu_src rises to 1 (selects sign-extended immediate), alu_func = 100000 (0x20), and reg_write = 1 saves the result.
+**Test 4 — OR (0x02324025):** 
 
-**Test 8 — LW (0x8E280004):** Verifies load word (opcode = 100011), confirming alu_src = 1 and alu_func = 100000 compute the memory address, mem_read = 1 enables data memory reading, and mem_to_reg = 1 routes the loaded word into rt (reg_dst = 0, reg_write = 1).
+*Verifies bitwise R-type OR (opcode = 000000, funct = 100101)*, confirming alu_func updates to 100101 (0x25) while maintaining R-type register destination and write-enable settings.
 
-**Test 9 — SW (0xAE280004):** Verifies store word (opcode = 101011), confirming alu_src = 1 and alu_func = 100000 compute the target memory address, mem_write = 1 enables writing to data memory, and reg_write = 0 prevents modifying any register.
+**Test 5 — XOR (0x02324026):** 
 
-**Test 10 — DEFAULT / Invalid Opcode (0xFC000000):** Verifies safe fallback behavior on an unsupported opcode (111111) using strict === checks, confirming all write and memory enables (reg_write, mem_read, mem_write) stay at 0 with no x (unknown) outputs
+*Verifies bitwise R-type XOR (opcode = 000000, funct = 100110)*, confirming alu_func updates to 100110 (0x26) with reg_dst = 1, reg_write = 1, and alu_src = 0.
+
+**Test 6 — NOR (0x02324027):** 
+
+*Verifies bitwise R-type NOR (opcode = 000000, funct = 100111)*, confirming alu_func updates to 100111 (0x27) with reg_dst = 1, reg_write = 1, and alu_src = 0.
+
+**Test 7 — ADDI (0x200A4000):** 
+
+*Verifies immediate addition (opcode = 001000)*, confirming reg_dst drops to 0 (writes to rt), alu_src rises to 1 (selects sign-extended immediate), alu_func = 100000 (0x20), and reg_write = 1 saves the result.
+
+**Test 8 — LW (0x8E280004):** 
+
+*Verifies load word (opcode = 100011)*, confirming alu_src = 1 and alu_func = 100000 compute the memory address, mem_read = 1 enables data memory reading, and mem_to_reg = 1 routes the loaded word into rt (reg_dst = 0, reg_write = 1).
+
+**Test 9 — SW (0xAE280004):** 
+
+*Verifies store word (opcode = 101011)*, confirming alu_src = 1 and alu_func = 100000 compute the target memory address, mem_write = 1 enables writing to data memory, and reg_write = 0 prevents modifying any register.
+
+**Test 10 — DEFAULT / Invalid Opcode (0xFC000000):** 
+
+*Verifies safe fallback behavior* on an unsupported opcode (111111) using strict === checks, confirming all write and memory enables (reg_write, mem_read, mem_write) stay at 0 with no x (unknown) outputs
 
 # For Task 4: Simulation in ModelSim
 ## PC value verified (when reset = 1, PC = 32'h003FFFFC
