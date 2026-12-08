@@ -39,3 +39,14 @@ iverilog -o control_sim.out control.v tb_control.v; vvp control_sim.out
 2. Check Transcript window
 <img width="1920" height="1020" alt="image" src="https://github.com/user-attachments/assets/7da40674-cb5f-48b6-a78d-d453a489a30c" />
 
+# Synthesis and Compilation Report
+<img width="1920" height="1020" alt="image" src="https://github.com/user-attachments/assets/9d16d57f-5dea-4956-8275-c0988728d503" />
+
+## Fmax
+
+Gives minimum clock period of $$T_{\min} = \frac{1}{F_{\max}} = \frac{1}{67.76 \times 10^6 \text{ Hz}} \approx 14.758 \text{ ns}$$
+
+<img width="1920" height="1020" alt="image" src="https://github.com/user-attachments/assets/fd53d320-bee8-4769-8387-99c71bb179b3" />
+
+
+
