@@ -26,8 +26,7 @@ iverilog -o control_sim.out control.v tb_control.v; vvp control_sim.out
   6. IF made edit to files
      - vlog processor.v
      - restart -f
-     - run 5us (1us in Task 5)
-  7. Control F to compress/minimize waveform window
+     - run 5us 
 <img width="1920" height="1020" alt="image" src="https://github.com/user-attachments/assets/f4f288b8-fc95-4c9c-8878-66e4384a8d1e" />
 <img width="1920" height="1020" alt="image" src="https://github.com/user-attachments/assets/f252382d-06d1-42e4-8b06-c87fd0f13eb9" />
 <img width="1920" height="1020" alt="image" src="https://github.com/user-attachments/assets/707f5b1b-db3f-4131-82c2-1a5e1be282ae" />
