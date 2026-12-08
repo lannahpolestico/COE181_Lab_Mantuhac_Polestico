@@ -37,3 +37,6 @@ iverilog -o control_sim.out control.v tb_control.v; vvp control_sim.out
    - vlog processor.v
    - restart -f
    - run 5us (1us in Task 5)
+2. Check Transcript window
+<img width="1920" height="1020" alt="image" src="https://github.com/user-attachments/assets/7da40674-cb5f-48b6-a78d-d453a489a30c" />
+
