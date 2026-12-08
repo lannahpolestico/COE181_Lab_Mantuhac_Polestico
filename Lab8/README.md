@@ -10,20 +10,30 @@ iverilog -o control_sim.out control.v tb_control.v; vvp control_sim.out
 <img width="530" height="288" alt="image" src="https://github.com/user-attachments/assets/a845ab68-f658-4cc1-a5c9-690d4ab89130" />
 
 # For Task 4: Simulation in ModelSim
+## PC value verified (when reset = 1, PC = 32'h003FFFFC
+<img width="587" height="377" alt="image" src="https://github.com/user-attachments/assets/be06cfd8-a2ce-482e-af4d-18bbf07ae64c" />
+
+## To store a few values into registers 11, 12, and 13 in the processor
 1. open Modelsim.exe
 2. Run commands in the Transcript window
-   - *cd C:/mips_lab8*
-   - *vlib work*
-   - *vlog *.v*
-   - *vsim work.testbench*
+   - cd C:/mips_lab8
+   - vlib work
+   - vlog *.v
+   - vsim work.testbench
   3. add all dut/processor components AND regs in the waveform window
   4. run command: *run 5us*
-  5. IF made edit to files
+  5. press F key to collapse the waveform
+  6. IF made edit to files
      - vlog processor.v
      - restart -f
      - run 5us (1us in Task 5)
-  6. Control F to compress/minimize waveform window
+  7. Control F to compress/minimize waveform window
 <img width="1920" height="1020" alt="image" src="https://github.com/user-attachments/assets/f4f288b8-fc95-4c9c-8878-66e4384a8d1e" />
 <img width="1920" height="1020" alt="image" src="https://github.com/user-attachments/assets/f252382d-06d1-42e4-8b06-c87fd0f13eb9" />
 <img width="1920" height="1020" alt="image" src="https://github.com/user-attachments/assets/707f5b1b-db3f-4131-82c2-1a5e1be282ae" />
 
+## NO BRANCH, Hello World
+1. Recompile via commands
+   - vlog processor.v
+   - restart -f
+   - run 5us (1us in Task 5)
