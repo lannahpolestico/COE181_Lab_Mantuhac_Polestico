@@ -56,6 +56,16 @@ iverilog -o control_sim.out control.v tb_control.v; vvp control_sim.out
 <img width="587" height="377" alt="image" src="https://github.com/user-attachments/assets/be06cfd8-a2ce-482e-af4d-18bbf07ae64c" />
 
 ## To store a few values into registers 11, 12, and 13 in the processor
+### edit processor, inst_mem, data_mem:
+- lab7-test.inst_rom.memh *(for processor and inst_mem)*
+- lab7-test.data_ram0.memh *(for data_mem)*
+- lab7-test.data_ram1.memh
+- lab7-test.data_ram2.memh
+- lab7-test.data_ram3.memh
+- lab7-test.dis
+- lab7-test.spim.s
+
+### To simulate
 1. open Modelsim.exe
 2. Run commands in the Transcript window
    - cd C:/mips_lab8
@@ -73,6 +83,16 @@ iverilog -o control_sim.out control.v tb_control.v; vvp control_sim.out
 <img width="1920" height="1020" alt="image" src="https://github.com/user-attachments/assets/707f5b1b-db3f-4131-82c2-1a5e1be282ae" />
 
 ## NO BRANCH, Hello World
+### edit processor, inst_mem, data_mem:
+- nbhelloworld.inst_rom.memh
+- nbhelloworld.data_ram0.memh
+- nbhelloworld.data_ram1.memh
+- nbhelloworld.data_ram2.memh
+- nbhelloworld.data_ram3.memh
+- nbhelloworld.dis
+- nbhelloworld.spim.s
+
+### To simulate
 1. Recompile via commands
    - vlog processor.v
    - restart -f
