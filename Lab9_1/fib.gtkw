@@ -1,0 +1,31 @@
+[*]
+[*] GTKWave Analyzer v3.3.100 (w)1999-2019 BSI
+[*] Thu Dec 17 23:06:39 2026
+[*]
+[dumpfile] "C:\Users\Asus TUF\Documents\COE181_Lab_Mantuhac_Polestico\Lab9_1\fib.vcd"
+[dumpfile_mtime] "Thu Dec 17 23:04:40 2026"
+[dumpfile_size] 46463755
+[savefile] "C:\Users\Asus TUF\Documents\COE181_Lab_Mantuhac_Polestico\Lab9_1\fib.gtkw"
+[timestart] 0
+[size] 1536 793
+[pos] -165 -165
+*-22.000000 0 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
+[treeopen] tb_benchmark.
+[treeopen] tb_benchmark.dut.
+[sst_width] 197
+[signals_width] 150
+[sst_expanded] 1
+[sst_vpaned_height] 221
+@28
+tb_benchmark.clock
+@420
+tb_benchmark.cycles
+@28
+tb_benchmark.reset
+tb_benchmark.serial_wren_out
+@821
+tb_benchmark.serial_out[7:0]
+@28
+tb_benchmark.halted
+[pattern_trace] 1
+[pattern_trace] 0
