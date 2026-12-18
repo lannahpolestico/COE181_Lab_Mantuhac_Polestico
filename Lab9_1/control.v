@@ -42,9 +42,8 @@ module control (
         is_jump_reg   = 1'b0;
 
         case (opcode)
-            // =====================================
-            // R-TYPE INSTRUCTIONS (opcode = 000000)
-            // =====================================
+   
+// R-FORMAT INSTRUCTIONS
             6'b000000: begin
                 case (funct)
                     6'b000000: begin // SLL (guard keeps NOP 32'h00000000 harmless)
@@ -130,10 +129,7 @@ module control (
                     end
                 endcase
             end
-
-            // =====================================
-            // BRANCHES & JUMPS
-            // =====================================
+// BRANCHES AND JUMPS
             6'b000001: begin // REGIMM (distinguished by rt field)
                 case (rt)
                     5'b00000: alu_func = 6'b111000; // BLTZ
