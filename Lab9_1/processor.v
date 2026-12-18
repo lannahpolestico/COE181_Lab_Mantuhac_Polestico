@@ -1,7 +1,6 @@
 `timescale 1ns / 1ps
 
 module processor #(
-    // Update default paths for each benchmark (folder paths must have no spaces)
     parameter INST_ROM_FILE  = "C:/mips_lab9/hello_world.inst_rom.memh",
     parameter DATA_RAM0_FILE = "C:/mips_lab9/hello_world.data_ram0.memh",
     parameter DATA_RAM1_FILE = "C:/mips_lab9/hello_world.data_ram1.memh",
@@ -11,7 +10,6 @@ module processor #(
     input        clock,
     input        reset,
 
-    // Serial I/O ports (wired straight through to data_memory)
     input  [7:0] serial_in,
     input        serial_valid_in,
     input        serial_ready_in,
@@ -20,60 +18,55 @@ module processor #(
     output       serial_wren_out
 );
 
-    // ===========================================
-    // 1. DATAPATH WIRES (Grouped by MIPS Stage)
-    // ===========================================
-
+// DATAPATH AND WIRES
     // Stage 1: Instruction Fetch & Next-PC Logic
-    wire [31:0] pc_current;         // Current instruction address
-    wire [31:0] pc_plus_4;          // Sequential next address (PC + 4)
-    wire [31:0] pc_branch;          // Branch target: (PC + 4) + (sign_ext(imm) << 2)
-    wire [31:0] pc_jump;            // Direct jump target: {PC+4[31:28], instr[25:0], 2'b00}
-    wire [31:0] pc_next;            // Final next PC fed to pc_reg and inst_rom
-    wire [31:0] instruction;        // 32-bit machine instruction from ROM
+    wire [31:0] pc_current;
+    wire [31:0] pc_plus_4;
+    wire [31:0] pc_branch;
+    wire [31:0] pc_jump;
+    wire [31:0] pc_next;
+    wire [31:0] instruction;
 
     // Instruction Bit-Fields
-    wire [4:0]  rs     = instruction[25:21];  // Source register 1
-    wire [4:0]  rt     = instruction[20:16];  // Source register 2 / I-type dest
-    wire [4:0]  rd     = instruction[15:11];  // R-type destination register
-    wire [4:0]  shamt  = instruction[10:6];   // Shift amount (SLL/SRL/SRA)
-    wire [5:0]  funct  = instruction[5:0];    // R-type function code
-    wire [15:0] imm_16 = instruction[15:0];   // 16-bit immediate value
+    wire [4:0]  rs     = instruction[25:21];
+    wire [4:0]  rt     = instruction[20:16];
+    wire [4:0]  rd     = instruction[15:11];
+    wire [4:0]  shamt  = instruction[10:6];
+    wire [5:0]  funct  = instruction[5:0];
+    wire [15:0] imm_16 = instruction[15:0];
 
     // Stage 2: Decode & Register File
-    wire [4:0]  write_reg;          // Chosen destination register (rt, rd, or $31)
-    wire [31:0] reg_data1;          // Value read from rs
-    wire [31:0] reg_data2;          // Value read from rt
-    wire [31:0] imm_sign_ext;       // 32-bit sign-extended immediate
-    wire [31:0] imm_zero_ext  = {16'b0, imm_16};             // Zero-extender (ANDI/ORI/XORI)
-    wire [31:0] imm_lui       = {imm_16, 16'b0};             // Upper immediate (LUI)
-    wire [31:0] branch_offset = {imm_sign_ext[29:0], 2'b00}; // Branch offset << 2
+    wire [4:0]  write_reg;
+    wire [31:0] reg_data1;
+    wire [31:0] reg_data2;
+    wire [31:0] imm_sign_ext;
+    wire [31:0] imm_zero_ext  = {16'b0, imm_16};
+    wire [31:0] imm_lui       = {imm_16, 16'b0};
+    wire [31:0] branch_offset = {imm_sign_ext[29:0], 2'b00};
 
     // Stage 3: Execute
-    wire [31:0] alu_b;              // Second ALU input (reg_data2, sign_ext, zero_ext, LUI)
-    wire [31:0] alu_result;         // 32-bit ALU output
-    wire        alu_branch;         // 1 when branch condition evaluates true
-    wire        alu_jump;           // 1 when J, JAL, JR, or JALR executes
-    wire [31:0] shift_result;       // Output of shifter module (SLL/SRL/SRA)
+    wire [31:0] alu_b;
+    wire [31:0] alu_result;
+    wire        alu_branch;
+    wire        alu_jump;
+    wire [31:0] shift_result;
 
     // Stage 4 & 5: Data Memory & Write-Back
-    wire [31:0] mem_read_data;      // Raw 32-bit word loaded from data memory
-    wire [31:0] load_data_ext;      // Formatted byte/halfword/word load data
-    wire [31:0] write_back_data;    // Final data written back to register file
+    wire [31:0] mem_read_data;
+    wire [31:0] load_data_ext;
+    wire [31:0] write_back_data;
 
-    // ===================================
-    // 2. CONTROL SIGNALS & CONTROL UNIT
-    // ===================================
-    wire [1:0]  reg_dst;            // 00 = rt, 01 = rd, 10 = $31 (JAL)
-    wire        reg_write;          // 1 = enable writing to register file
-    wire [1:0]  alu_src;            // 00 = reg_data2, 01 = sign_ext, 10 = zero_ext, 11 = LUI
-    wire [5:0]  alu_func;           // Selects ALU operation
-    wire        mem_read;           // 1 = read from data memory (LW/LB/LBU/LH/LHU)
-    wire        mem_write;          // 1 = write to data memory (SW/SB/SH)
-    wire [1:0]  mem_size;           // 00 = byte, 01 = halfword, 11 = word
-    wire        load_unsigned;      // 0 = sign-extend (LB/LH), 1 = zero-extend (LBU/LHU)
-    wire [1:0]  mem_to_reg;         // 00 = ALU, 01 = Mem, 10 = PC+4, 11 = Shift
-    wire [1:0]  pc_select;          // 00 = PC+4, 01 = Branch, 10 = Jump, 11 = JR/JALR (rs)
+// CONTROL SIGNALS
+    wire [1:0]  reg_dst;
+    wire        reg_write;
+    wire [1:0]  alu_src;
+    wire [5:0]  alu_func;
+    wire        mem_read;
+    wire        mem_write;
+    wire [1:0]  mem_size;
+    wire        load_unsigned;
+    wire [1:0]  mem_to_reg;
+    wire [1:0]  pc_select;
 
     control ctrl_unit (
         .instruction   (instruction),
@@ -115,17 +108,15 @@ module processor #(
 
     assign pc_jump = {pc_plus_4[31:28], instruction[25:0], 2'b00};
 
-    // Single 4-way Next-PC MUX (no branch delay slot)
     mux4 #(.WIDTH(32)) next_pc_mux (
         .in0 (pc_plus_4),
         .in1 (pc_branch),
         .in2 (pc_jump),
-        .in3 (reg_data1),           // rs directly for JR / JALR
+        .in3 (reg_data1),
         .sel (pc_select),
         .out (pc_next)
     );
 
-    // Uses pc_next because inst_rom reads synchronously on the rising clock edge
     inst_rom #(
         .ADDR_WIDTH   (10),
         .INIT_PROGRAM (INST_ROM_FILE)
@@ -142,7 +133,7 @@ module processor #(
     mux4 #(.WIDTH(5)) reg_dst_mux (
         .in0 (rt),
         .in1 (rd),
-        .in2 (5'd31),               // $ra for JAL
+        .in2 (5'd31),
         .in3 (5'd0),
         .sel (reg_dst),
         .out (write_reg)
@@ -171,7 +162,7 @@ module processor #(
         .in0 (reg_data2),
         .in1 (imm_sign_ext),
         .in2 (imm_zero_ext),
-        .in3 (imm_lui),             // {imm_16, 16'b0} for LUI (OR with $0)
+        .in3 (imm_lui),
         .sel (alu_src),
         .out (alu_b)
     );
@@ -207,7 +198,7 @@ module processor #(
         .writedata_in    (reg_data2),
         .re_in           (mem_read),
         .we_in           (mem_write),
-        .size_in         (mem_size),        // 00 = SB, 01 = SH, 11 = SW
+        .size_in         (mem_size),
         .readdata_out    (mem_read_data),
         .serial_in       (serial_in),
         .serial_ready_in (serial_ready_in),
@@ -229,10 +220,10 @@ module processor #(
     // STAGE 5: WRITE-BACK
     // =====================
     mux4 #(.WIDTH(32)) mem_to_reg_mux (
-        .in0 (alu_result),          // Arithmetic, logic, LUI, SLT/SLTU/SLTI/SLTIU
-        .in1 (load_data_ext),       // LW, LB, LBU, LH, LHU
-        .in2 (pc_plus_4),           // JAL, JALR
-        .in3 (shift_result),        // SLL, SRL, SRA
+        .in0 (alu_result),
+        .in1 (load_data_ext),
+        .in2 (pc_plus_4),
+        .in3 (shift_result),
         .sel (mem_to_reg),
         .out (write_back_data)
     );
