@@ -1,7 +1,8 @@
 
 
 # BNE and BEQ (branching conditions)
-<img width="763" height="817" alt="image" src="https://github.com/user-attachments/assets/fbc61c1c-014b-4a3e-874b-d5219c61f2b2" />
+<img width="1280" height="680" alt="image" src="https://github.com/user-attachments/assets/8254f8bd-da9a-45ef-98fd-d9e45e624665" />
+
 
 # Task 1
 
