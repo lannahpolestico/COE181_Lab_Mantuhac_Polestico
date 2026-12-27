@@ -1,27 +1,23 @@
 `timescale 1ns / 1ps
 
 module fpga_hex_top #(
-    // Update these 5 paths for the benchmark you want to display (no spaces)
-    parameter INST_ROM_FILE  = "C:/mips_lab9/memh/hello_world/hello_world.inst_rom.memh",
-    parameter DATA_RAM0_FILE = "C:/mips_lab9/memh/hello_world/hello_world.data_ram0.memh",
-    parameter DATA_RAM1_FILE = "C:/mips_lab9/memh/hello_world/hello_world.data_ram1.memh",
-    parameter DATA_RAM2_FILE = "C:/mips_lab9/memh/hello_world/hello_world.data_ram2.memh",
-    parameter DATA_RAM3_FILE = "C:/mips_lab9/memh/hello_world/hello_world.data_ram3.memh",
+    // Update these 5 paths for the benchmark you want to flash (no spaces)
+    parameter INST_ROM_FILE  = "C:/mips_lab9/fib/fib.inst_rom.memh",
+    parameter DATA_RAM0_FILE = "C:/mips_lab9/fib/fib.data_ram0.memh",
+    parameter DATA_RAM1_FILE = "C:/mips_lab9/fib/fib.data_ram1.memh",
+    parameter DATA_RAM2_FILE = "C:/mips_lab9/fib/fib.data_ram2.memh",
+    parameter DATA_RAM3_FILE = "C:/mips_lab9/fib/fib.data_ram3.memh",
 
     // Board defaults: 50 MHz / (2*5) = 5 MHz CPU clock, 2,500,000 ticks = 0.5 s/step
-    // Override these in simulation so you don't wait millions of cycles
-    parameter integer DIV_HALF     = 5,
-    parameter integer SCROLL_TICKS = 2500000
+    // Set SCROLL_TICKS to 5000000 for 1.0 s/step; override both in simulation
+    parameter DIV_HALF     = 5,
+    parameter SCROLL_TICKS = 2500000
 ) (
-    input  wire       clk_50,       // CLOCK_50
-    input  wire       key_reset_n,  // KEY[0] (active-low pushbutton)
-    output wire       led_done,     // LEDR[0]: turns on once output is captured
-    output wire [6:0] HEX5,         // Leftmost digit (active-low: {g,f,e,d,c,b,a})
-    output wire [6:0] HEX4,
-    output wire [6:0] HEX3,
-    output wire [6:0] HEX2,
-    output wire [6:0] HEX1,
-    output wire [6:0] HEX0          // Rightmost digit
+    input  wire       clk_50,       // CLOCK_50 (PIN_AF14)
+    input  wire       key_reset_n,  // KEY[0] (PIN_AA14, active-low)
+    output wire       led_done,     // LEDR[0] (PIN_V16): ON once first char is captured
+    output wire [6:0] HEX1,         // Left / tens digit (active-low: {g,f,e,d,c,b,a})
+    output wire [6:0] HEX0          // Right / ones or letter digit (active-low)
 );
 
     // ---------------------------------------------------
@@ -40,7 +36,7 @@ module fpga_hex_top #(
     end
 
     // ---------------------------------------------------
-    // 2. Synchronized reset (self-resets after programming)
+    // 2. Synchronized reset (also self-resets after flash)
     // ---------------------------------------------------
     reg [1:0] rst_pipe = 2'b11;
 
@@ -75,36 +71,81 @@ module fpga_hex_top #(
     );
 
     // ---------------------------------------------------
-    // 4. Character buffer (64 bytes, padded with spaces) + scroller
+    // 4. Unified capture buffer + player (up to 31 slots)
+    //    - 1-digit number -> (" ", d)   (HEX1 off, HEX0 = d)
+    //    - 2-digit number -> (d1, d2)   (HEX1 = d1, HEX0 = d2)
+    //    - Letter         -> (" ", ch)  (HEX1 off, HEX0 = ch)
+    //    - Word space     -> (" ", " ") (only after letters)
     // ---------------------------------------------------
-    reg [7:0]  msg_buf [0:63];
-    reg [5:0]  msg_len    = 6'd0;
-    reg [5:0]  scroll_idx = 6'd0;
+    reg [7:0]  slot_left  [0:31];
+    reg [7:0]  slot_right [0:31];
+    reg [5:0]  slot_len   = 6'd0;   // Number of stored slots (0..31)
+    reg        in_num     = 1'b0;   // 1 while reading digits of current number
+    reg        saw_letter = 1'b0;   // 1 while inside text (enables space gaps)
+    reg [5:0]  scroll_idx = 6'd0;   // Current slot (slot_len = blank loop pause)
     reg [31:0] scroll_cnt = 32'd0;
     integer    i;
 
+    wire is_digit  = (serial_out >= "0") && (serial_out <= "9");
+    wire is_letter = ((serial_out >= "A") && (serial_out <= "Z")) ||
+                     ((serial_out >= "a") && (serial_out <= "z"));
+    wire [4:0] cur_idx = slot_len[4:0] - 5'd1;
+
     always @(posedge cpu_clk) begin
         if (rst_cpu) begin
-            msg_len    <= 6'd0;
+            for (i = 0; i < 32; i = i + 1) begin
+                slot_left[i]  <= 8'h20;
+                slot_right[i] <= 8'h20;
+            end
+            slot_len   <= 6'd0;
+            in_num     <= 1'b0;
+            saw_letter <= 1'b0;
             scroll_idx <= 6'd0;
             scroll_cnt <= 32'd0;
-            for (i = 0; i < 64; i = i + 1) begin
-                msg_buf[i] <= 8'h20; // Fill with spaces
-            end
         end else begin
-            // Capture emitted printable characters (skip \n, \r, \0)
-            if (serial_wren_out && (msg_len < 6'd48)) begin
-                if (serial_out != 8'h0A && serial_out != 8'h0D && serial_out != 8'h00) begin
-                    msg_buf[msg_len] <= serial_out;
-                    msg_len          <= msg_len + 6'd1;
+            if (serial_wren_out) begin
+                if (is_digit) begin
+                    saw_letter <= 1'b0;
+                    if (!in_num) begin
+                        // First digit -> HEX0 only (HEX1 blank)
+                        if (slot_len < 6'd31) begin
+                            slot_left[slot_len[4:0]]  <= 8'h20;
+                            slot_right[slot_len[4:0]] <= serial_out;
+                            slot_len                  <= slot_len + 6'd1;
+                            in_num                    <= 1'b1;
+                        end
+                    end else begin
+                        // Second digit -> shift first digit to HEX1, new digit to HEX0
+                        slot_left[cur_idx]  <= slot_right[cur_idx];
+                        slot_right[cur_idx] <= serial_out;
+                    end
+                end else if (is_letter) begin
+                    // Letters go on HEX0 only (HEX1 blank)
+                    in_num     <= 1'b0;
+                    saw_letter <= 1'b1;
+                    if (slot_len < 6'd31) begin
+                        slot_left[slot_len[4:0]]  <= 8'h20;
+                        slot_right[slot_len[4:0]] <= serial_out;
+                        slot_len                  <= slot_len + 6'd1;
+                    end
+                end else begin
+                    // Any non-alphanumeric byte ends the current number
+                    in_num <= 1'b0;
+                    // Keep a blank gap between words in text (ignore spaces in number lists)
+                    if ((serial_out == 8'h20) && saw_letter && (slot_len < 6'd31)) begin
+                        slot_left[slot_len[4:0]]  <= 8'h20;
+                        slot_right[slot_len[4:0]] <= 8'h20;
+                        slot_len                  <= slot_len + 6'd1;
+                        saw_letter                <= 1'b0;
+                    end
                 end
             end
 
-            // Scroll 1 character right-to-left every SCROLL_TICKS cycles
-            if (msg_len > 6'd0) begin
+            // Step through 0..slot_len (index == slot_len is a blank loop pause)
+            if (slot_len > 6'd0) begin
                 if (scroll_cnt >= SCROLL_TICKS - 1) begin
                     scroll_cnt <= 32'd0;
-                    if (scroll_idx >= msg_len)
+                    if (scroll_idx >= slot_len)
                         scroll_idx <= 6'd0;
                     else
                         scroll_idx <= scroll_idx + 6'd1;
@@ -115,52 +156,47 @@ module fpga_hex_top #(
         end
     end
 
-    assign led_done = (msg_len > 6'd0);
+    assign led_done = (slot_len > 6'd0);
 
     // ---------------------------------------------------
-    // 5. Active-low 7-segment ASCII decoder (0 = ON, 1 = OFF)
+    // 5. Active-low ASCII to 7-segment decoder (0 = ON, 1 = OFF)
     //    Bit order: {g, f, e, d, c, b, a}
     // ---------------------------------------------------
     function [6:0] ascii_to_7seg;
         input [7:0] ch;
         begin
             case (ch)
-                8'h30: ascii_to_7seg = 7'b1000000; // '0'
-                8'h31: ascii_to_7seg = 7'b1111001; // '1'
-                8'h32: ascii_to_7seg = 7'b0100100; // '2'
-                8'h33: ascii_to_7seg = 7'b0110000; // '3'
-                8'h34: ascii_to_7seg = 7'b0011001; // '4'
-                8'h35: ascii_to_7seg = 7'b0010010; // '5'
-                8'h36: ascii_to_7seg = 7'b0000010; // '6'
-                8'h37: ascii_to_7seg = 7'b1111000; // '7'
-                8'h38: ascii_to_7seg = 7'b0000000; // '8'
-                8'h39: ascii_to_7seg = 7'b0010000; // '9'
-                8'h48, 8'h68: ascii_to_7seg = 7'b0001001; // 'H' / 'h'
-                8'h45, 8'h65: ascii_to_7seg = 7'b0000110; // 'E' / 'e'
-                8'h4C, 8'h6C: ascii_to_7seg = 7'b1000111; // 'L' / 'l'
-                8'h4F, 8'h6F: ascii_to_7seg = 7'b0100011; // 'o' (avoids looking like '0')
-                8'h57, 8'h77: ascii_to_7seg = 7'b1000001; // 'W' -> 'U' (closest single-digit shape)
-                8'h52, 8'h72: ascii_to_7seg = 7'b0101111; // 'r'
-                8'h44, 8'h64: ascii_to_7seg = 7'b0100001; // 'd'
-                8'h2D: ascii_to_7seg = 7'b0111111; // '-'
-                8'h2C: ascii_to_7seg = 7'b1110111; // ',' (bottom bar separator)
-                default: ascii_to_7seg = 7'b1111111; // Blank / space
+                "0":      ascii_to_7seg = 7'b1000000;
+                "1":      ascii_to_7seg = 7'b1111001;
+                "2":      ascii_to_7seg = 7'b0100100;
+                "3":      ascii_to_7seg = 7'b0110000;
+                "4":      ascii_to_7seg = 7'b0011001;
+                "5":      ascii_to_7seg = 7'b0010010;
+                "6":      ascii_to_7seg = 7'b0000010;
+                "7":      ascii_to_7seg = 7'b1111000;
+                "8":      ascii_to_7seg = 7'b0000000;
+                "9":      ascii_to_7seg = 7'b0010000;
+                "H", "h": ascii_to_7seg = 7'b0001001;
+                "E", "e": ascii_to_7seg = 7'b0000110;
+                "L", "l": ascii_to_7seg = 7'b1000111;
+                "O", "o": ascii_to_7seg = 7'b0100011;
+                "W", "w": ascii_to_7seg = 7'b1000001; // Renders as U on 7-seg
+                "R", "r": ascii_to_7seg = 7'b0101111;
+                "D", "d": ascii_to_7seg = 7'b0100001;
+                "-":      ascii_to_7seg = 7'b0111111;
+                ",":      ascii_to_7seg = 7'b1110111;
+                default:  ascii_to_7seg = 7'b1111111; // Blank / space
             endcase
         end
     endfunction
 
-    wire [7:0] ch5 = msg_buf[scroll_idx];
-    wire [7:0] ch4 = msg_buf[scroll_idx + 6'd1];
-    wire [7:0] ch3 = msg_buf[scroll_idx + 6'd2];
-    wire [7:0] ch2 = msg_buf[scroll_idx + 6'd3];
-    wire [7:0] ch1 = msg_buf[scroll_idx + 6'd4];
-    wire [7:0] ch0 = msg_buf[scroll_idx + 6'd5];
+    // Blank on the end-of-sequence pause and during the last 20% of each step
+    // so repeated chars/numbers ("ll", "1" -> "1") visibly blink
+    wire       show_blank = (scroll_idx == slot_len) ||
+                            (scroll_cnt >= ((SCROLL_TICKS / 5) * 4));
+    wire [4:0] disp_idx   = scroll_idx[4:0];
 
-    assign HEX5 = ascii_to_7seg(ch5);
-    assign HEX4 = ascii_to_7seg(ch4);
-    assign HEX3 = ascii_to_7seg(ch3);
-    assign HEX2 = ascii_to_7seg(ch2);
-    assign HEX1 = ascii_to_7seg(ch1);
-    assign HEX0 = ascii_to_7seg(ch0);
+    assign HEX1 = show_blank ? 7'b1111111 : ascii_to_7seg(slot_left[disp_idx]);
+    assign HEX0 = show_blank ? 7'b1111111 : ascii_to_7seg(slot_right[disp_idx]);
 
 endmodule
