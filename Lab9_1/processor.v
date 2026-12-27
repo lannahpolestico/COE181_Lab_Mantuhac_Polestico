@@ -1,11 +1,11 @@
 `timescale 1ns / 1ps
 
 module processor #(
-    parameter INST_ROM_FILE  = "C:/mips_lab9/hello_world.inst_rom.memh",
-    parameter DATA_RAM0_FILE = "C:/mips_lab9/hello_world.data_ram0.memh",
-    parameter DATA_RAM1_FILE = "C:/mips_lab9/hello_world.data_ram1.memh",
-    parameter DATA_RAM2_FILE = "C:/mips_lab9/hello_world.data_ram2.memh",
-    parameter DATA_RAM3_FILE = "C:/mips_lab9/hello_world.data_ram3.memh"
+    parameter INST_ROM_FILE  = "C:/mips_lab9/fib/fib.inst_rom.memh",
+    parameter DATA_RAM0_FILE = "C:/mips_lab9/fib/fib.data_ram0.memh",
+    parameter DATA_RAM1_FILE = "C:/mips_lab9/fib/fib.data_ram1.memh",
+    parameter DATA_RAM2_FILE = "C:/mips_lab9/fib/fib.data_ram2.memh",
+    parameter DATA_RAM3_FILE = "C:/mips_lab9/fib/fib.data_ram4.memh"
 ) (
     input        clock,
     input        reset,
@@ -18,7 +18,7 @@ module processor #(
     output       serial_wren_out
 );
 
-// DATAPATH AND WIRES
+// WIRES FOR DATAPATH
     // Stage 1: Instruction Fetch & Next-PC Logic
     wire [31:0] pc_current;
     wire [31:0] pc_plus_4;
@@ -56,17 +56,17 @@ module processor #(
     wire [31:0] load_data_ext;
     wire [31:0] write_back_data;
 
-// CONTROL SIGNALS
-    wire [1:0]  reg_dst;
-    wire        reg_write;
-    wire [1:0]  alu_src;
-    wire [5:0]  alu_func;
-    wire        mem_read;
-    wire        mem_write;
-    wire [1:0]  mem_size;
-    wire        load_unsigned;
-    wire [1:0]  mem_to_reg;
-    wire [1:0]  pc_select;
+//CONTROL SIGNALS
+    wire [1:0]  reg_dst;            // 00 = rt, 01 = rd, 10 = $31 (JAL)
+    wire        reg_write;          // 1 = enable writing to register file
+    wire [1:0]  alu_src;            // 00 = reg_data2, 01 = sign_ext, 10 = zero_ext, 11 = LUI
+    wire [5:0]  alu_func;           // Selects ALU operation
+    wire        mem_read;           // 1 = read from data memory (LW/LB/LBU/LH/LHU)
+    wire        mem_write;          // 1 = write to data memory (SW/SB/SH)
+    wire [1:0]  mem_size;           // 00 = byte, 01 = halfword, 11 = word
+    wire        load_unsigned;      // 0 = sign-extend (LB/LH), 1 = zero-extend (LBU/LHU)
+    wire [1:0]  mem_to_reg;         // 00 = ALU, 01 = Mem, 10 = PC+4, 11 = Shift
+    wire [1:0]  pc_select;          // 00 = PC+4, 01 = Branch, 10 = Jump, 11 = JR/JALR (rs)
 
     control ctrl_unit (
         .instruction   (instruction),
@@ -84,9 +84,7 @@ module processor #(
         .pc_select     (pc_select)
     );
 
-    // ==============================================
-    // STAGE 1: PROGRAM COUNTER & INSTRUCTION FETCH
-    // ==============================================
+// 1. PC and INSTRUCTION FETCH
     pc pc_reg (
         .clk     (clock),
         .rst     (reset),
@@ -127,9 +125,7 @@ module processor #(
         .data_out (instruction)
     );
 
-    // =================================
-    // STAGE 2: DECODE & REGISTER FILE
-    // =================================
+// 2. DECODE 
     mux4 #(.WIDTH(5)) reg_dst_mux (
         .in0 (rt),
         .in1 (rd),
@@ -155,9 +151,7 @@ module processor #(
         .out (imm_sign_ext)
     );
 
-    // ===================
-    // STAGE 3: EXECUTE
-    // ===================
+// 3. EXECUTE
     mux4 #(.WIDTH(32)) alu_src_mux (
         .in0 (reg_data2),
         .in1 (imm_sign_ext),
@@ -183,9 +177,7 @@ module processor #(
         .shift_out (shift_result)
     );
 
-    // ======================
-    // STAGE 4: DATA MEMORY
-    // ======================
+// 4. DATA MEMORY
     data_memory #(
         .INIT_PROGRAM0 (DATA_RAM0_FILE),
         .INIT_PROGRAM1 (DATA_RAM1_FILE),
@@ -216,9 +208,7 @@ module processor #(
         .data_out      (load_data_ext)
     );
 
-    // =====================
-    // STAGE 5: WRITE-BACK
-    // =====================
+// 5. WB
     mux4 #(.WIDTH(32)) mem_to_reg_mux (
         .in0 (alu_result),
         .in1 (load_data_ext),
