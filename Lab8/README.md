@@ -108,7 +108,7 @@ Because lab7-test constructs these three words using a sequence of ADD, ADDI, SU
 ### run 5us
 <img width="1920" height="1020" alt="image" src="https://github.com/user-attachments/assets/5eb4e963-46a0-4ac4-9986-d618a68effea" />
 
-#### run 1us
+### run 1us
 <img width="1920" height="1020" alt="image" src="https://github.com/user-attachments/assets/1f9706b2-9725-4180-b9db-f33bd5fe439a" />
 
 **Conceptually:** Both run the exact same program with the exact same result. The 1us run stops right after the CPU finishes printing "Hello World", while the 5us run just keeps the simulation running after the program has already ended—like leaving a stopwatch running after a runner crosses the finish line.
