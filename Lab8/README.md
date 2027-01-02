@@ -103,9 +103,11 @@ iverilog -o control_sim.out control.v tb_control.v; vvp control_sim.out
 <img width="1920" height="1020" alt="image" src="https://github.com/user-attachments/assets/5eb4e963-46a0-4ac4-9986-d618a68effea" />
 
 #### run 1us
-<img width="1920" height="1020" alt="image" src="https://github.com/user-attachments/assets/7da40674-cb5f-48b6-a78d-d453a489a30c" />
 <img width="1920" height="1020" alt="image" src="https://github.com/user-attachments/assets/1f9706b2-9725-4180-b9db-f33bd5fe439a" />
 
+**Conceptually:** Both run the exact same program with the exact same result. The 1us run stops right after the CPU finishes printing "Hello World", while the 5us run just keeps the simulation running after the program has already ended—like leaving a stopwatch running after a runner crosses the finish line.
+
+**Technically:** nbhelloworld finishes executing all 11 serial writes between 370 ns and 770 ns, and runs out of instructions around 800 ns. Running for 1us (1,000 ns) cleanly captures the entire active execution window. Running for 5us (5,000 ns) lets the clock tick for an extra 4us, causing pc_current to keep incrementing past the end of the program while fetching undefined (xxxxxxxx) instructions with serial_wren_out stuck at 0.
 
 # Synthesis and Compilation Report
 <img width="1920" height="1020" alt="image" src="https://github.com/user-attachments/assets/9d16d57f-5dea-4956-8275-c0988728d503" />
