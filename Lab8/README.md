@@ -79,10 +79,16 @@ iverilog -o control_sim.out control.v tb_control.v; vvp control_sim.out
      - vlog processor.v
      - restart -f
      - run 5us 
-<img width="1920" height="1020" alt="image" src="https://github.com/user-attachments/assets/f252382d-06d1-42e4-8b06-c87fd0f13eb9" />
 <img width="1920" height="1020" alt="image" src="https://github.com/user-attachments/assets/707f5b1b-db3f-4131-82c2-1a5e1be282ae" />
 
-## NO BRANCH, Hello World
+**In Task 4 (lab7-test)**, the hexadecimal values left in registers $11, $12, and $13 at the end of the 5 µs simulation act as a self-checking signature proving that your entire single-cycle MIPS processor executed the test program without errors. Specifically, 
+- $11 holds 0x1ab00003 ("lab 3"), serving as a status marker that confirms the program started, progressed through its instruction sequence, and reached the end properly; 
+- $12 holds 0x0dec0ded ("decoded"), verifying that your Control Unit (control.v) and instruction slicing decoded every opcode and funct field accurately; and
+- $13 holds 0xc0de0ace ("code ace"), confirming that your datapath (alu, sign_extender, register_file, data_memory, and write-back muxes) computed and saved the right results.
+
+Because lab7-test constructs these three words using a sequence of ADD, ADDI, SUB, AND, OR, NOR, XOR, LW, and SW instructions, seeing all three exact values simultaneously proves that instruction fetch (pc.v resetting to 0x003FFFFC so pc_next fetches 0x00400000 on the first cycle), decode and control (all 7 control signals driven cleanly with no x states or latches), execute and memory operations, and write-back routing (mem_to_reg and reg_dst muxes latching on the rising clock edge) all worked together seamlessly. Any single bug in the hardware or wiring would have corrupted the calculations and prevented 0x0dec0ded and 0xc0de0ace from appearing.
+
+## NO BRANCH, Hello World (for Task 5 as well)
 ### edit processor, inst_mem, data_mem:
 - nbhelloworld.inst_rom.memh
 - nbhelloworld.data_ram0.memh
