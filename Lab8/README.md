@@ -72,7 +72,7 @@ iverilog -o control_sim.out control.v tb_control.v; vvp control_sim.out
    - vlib work
    - vlog *.v
    - vsim work.testbench
-  3. add all dut/processor components AND regs in the waveform window
+  3. add all dut/processor components/wires AND regs in the waveform window (clock, reset, serial_out, and serial_wren, all internal processor signals, regs signals)
   4. run command: *run 5us*
   5. press F key to collapse the waveform
   6. IF made edit to files
