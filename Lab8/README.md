@@ -98,7 +98,14 @@ iverilog -o control_sim.out control.v tb_control.v; vvp control_sim.out
    - restart -f
    - run 5us (1us in Task 5)
 2. Check Transcript window
+
+### run 5us
+<img width="1920" height="1020" alt="image" src="https://github.com/user-attachments/assets/5eb4e963-46a0-4ac4-9986-d618a68effea" />
+
+#### run 1us
 <img width="1920" height="1020" alt="image" src="https://github.com/user-attachments/assets/7da40674-cb5f-48b6-a78d-d453a489a30c" />
+<img width="1920" height="1020" alt="image" src="https://github.com/user-attachments/assets/1f9706b2-9725-4180-b9db-f33bd5fe439a" />
+
 
 # Synthesis and Compilation Report
 <img width="1920" height="1020" alt="image" src="https://github.com/user-attachments/assets/9d16d57f-5dea-4956-8275-c0988728d503" />
